@@ -1,0 +1,12 @@
+Debug/
+Release/
+.metadata/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+*.su
+Thumbs.db
