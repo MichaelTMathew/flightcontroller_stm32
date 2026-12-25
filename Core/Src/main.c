@@ -43,7 +43,7 @@
 I2C_HandleTypeDef hi2c1;
 
 /* USER CODE BEGIN PV */
-
+uint8_t who_am_i = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -100,9 +100,11 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  if (HAL_I2C_IsDeviceReady(&hi2c1, 0x68 << 1, 3, 100) == HAL_OK)
+	  if (HAL_I2C_Mem_Read(&hi2c1, 0x68 << 1, 0x75,
+	                       I2C_MEMADD_SIZE_8BIT, &who_am_i,
+	                       1, 100) == HAL_OK && who_am_i == 0x68)
 	  {
-	      HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_SET);
+	      HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
 	  }
 	  else
 	  {
