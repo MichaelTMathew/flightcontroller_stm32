@@ -44,6 +44,12 @@ I2C_HandleTypeDef hi2c1;
 
 /* USER CODE BEGIN PV */
 uint8_t power_status = 0xFF;
+
+uint8_t accel_data[6];
+
+int16_t accel_x;
+int16_t accel_y;
+int16_t accel_z;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -104,12 +110,22 @@ int main(void)
   while (1)
   {
 	  if (wake_status == HAL_OK &&
-	      HAL_I2C_Mem_Read(&hi2c1, 0x68 << 1, 0x6B,
+	      HAL_I2C_Mem_Read(&hi2c1, 0x68 << 1, 0x3B,
 	                       I2C_MEMADD_SIZE_8BIT,
-	                       &power_status, 1, 100) == HAL_OK &&
-	      power_status == 0x00)
+	                       accel_data, 6, 100) == HAL_OK)
 	  {
-	      HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+	      accel_x = (int16_t)((accel_data[0] << 8) | accel_data[1]);
+	      accel_y = (int16_t)((accel_data[2] << 8) | accel_data[3]);
+	      accel_z = (int16_t)((accel_data[4] << 8) | accel_data[5]);
+
+	      if (accel_z > 12000)
+	      {
+	          HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_SET);
+	      }
+	      else
+	      {
+	          HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET);
+	      }
 	  }
 	  else
 	  {
