@@ -43,7 +43,7 @@
 I2C_HandleTypeDef hi2c1;
 
 /* USER CODE BEGIN PV */
-uint8_t who_am_i = 0;
+uint8_t power_status = 0xFF;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -90,19 +90,24 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
+  uint8_t data = 0x00;
 
+  HAL_StatusTypeDef wake_status =
+      HAL_I2C_Mem_Write(&hi2c1, 0x68 << 1, 0x6B,
+                        I2C_MEMADD_SIZE_8BIT, &data, 1, 100);
+
+  HAL_Delay(100);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    /* USER CODE END WHILE */
-
-    /* USER CODE BEGIN 3 */
-	  if (HAL_I2C_Mem_Read(&hi2c1, 0x68 << 1, 0x75,
-	                       I2C_MEMADD_SIZE_8BIT, &who_am_i,
-	                       1, 100) == HAL_OK && who_am_i == 0x68)
+	  if (wake_status == HAL_OK &&
+	      HAL_I2C_Mem_Read(&hi2c1, 0x68 << 1, 0x6B,
+	                       I2C_MEMADD_SIZE_8BIT,
+	                       &power_status, 1, 100) == HAL_OK &&
+	      power_status == 0x00)
 	  {
 	      HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
 	  }
@@ -111,7 +116,7 @@ int main(void)
 	      HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET);
 	  }
 
-	  HAL_Delay(500);
+	  HAL_Delay(200);
   }
   /* USER CODE END 3 */
 }
