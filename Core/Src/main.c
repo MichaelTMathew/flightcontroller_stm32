@@ -43,13 +43,19 @@
 I2C_HandleTypeDef hi2c1;
 
 /* USER CODE BEGIN PV */
-uint8_t power_status = 0xFF;
 
-uint8_t accel_data[6];
+uint8_t MPU_data[14];
 
 int16_t accel_x;
 int16_t accel_y;
 int16_t accel_z;
+
+int16_t temp;
+
+int16_t gyro_x;
+int16_t gyro_y;
+int16_t gyro_z;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -112,11 +118,17 @@ int main(void)
 	  if (wake_status == HAL_OK &&
 	      HAL_I2C_Mem_Read(&hi2c1, 0x68 << 1, 0x3B,
 	                       I2C_MEMADD_SIZE_8BIT,
-	                       accel_data, 6, 100) == HAL_OK)
+	                       MPU_data, 14, 100) == HAL_OK)
 	  {
-	      accel_x = (int16_t)((accel_data[0] << 8) | accel_data[1]);
-	      accel_y = (int16_t)((accel_data[2] << 8) | accel_data[3]);
-	      accel_z = (int16_t)((accel_data[4] << 8) | accel_data[5]);
+	      accel_x = (int16_t)((MPU_data[0] << 8) | MPU_data[1]);
+	      accel_y = (int16_t)((MPU_data[2] << 8) | MPU_data[3]);
+	      accel_z = (int16_t)((MPU_data[4] << 8) | MPU_data[5]);
+
+	      temp = (int16_t)((MPU_data[6] << 8) | MPU_data[7]);
+
+	      gyro_x = (int16_t)((MPU_data[8] << 8) | MPU_data[9]);
+	      gyro_y = (int16_t)((MPU_data[10] << 8) | MPU_data[11]);
+	      gyro_z = (int16_t)((MPU_data[12] << 8) | MPU_data[13]);
 
 	      if (accel_z > 12000)
 	      {
@@ -132,7 +144,7 @@ int main(void)
 	      HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET);
 	  }
 
-	  HAL_Delay(200);
+	  HAL_Delay(20);
   }
   /* USER CODE END 3 */
 }
